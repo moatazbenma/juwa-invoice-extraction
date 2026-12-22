@@ -190,6 +190,12 @@ ul {
   font-size: 18px;
 }
 
+.invoice-warning {
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
 .fields {
   margin-top: 8px;
 }

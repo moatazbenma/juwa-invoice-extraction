@@ -54,6 +54,10 @@ test.each([
   expect(getWarningPlace(warning(...fields))).toBe(place)
 })
 
+test('a warning about the whole invoice is shown at the top', () => {
+  expect(getWarningPlace({ ...warning('totalHT', 'tva'), type: 'hard_to_read' })).toBe('top')
+})
+
 test('a check that did not run is never shown as passed', () => {
   expect(summarizeCheck([], 'line_total')).toBe('not_checked')
 })

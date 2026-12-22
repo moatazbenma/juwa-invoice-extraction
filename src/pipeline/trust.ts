@@ -7,11 +7,16 @@ type Verdict = 'accepted' | 'unknown' | 'refused'
 
 // Labels are compared without accents or capital letters. "facture a" introduces the client.
 const REFUSED_LABEL = /\b(?:cheque|commande|plan|echeance)\b/g
-const INVOICE_LABEL = /\bfacture\b(?! a\b)/g
+const INVOICE_LABEL = /\bfact(?:ure\b|\.)(?! a\b)/g
+// "FACT. 4471": this short label needs no "n°", but only just before the number.
+const SHORT_INVOICE_LABEL = /\bfact\.\s*:?$/
 const NUMBER_SIGN = /\b(?:n°|numero|no\b\.?|n\b)\s*:?\s*/g
-const DATE_LABEL = /\b(?:date(?: d'emission| (?:de (?:la )?)?facture)?|emise?(?: le)?)\s*:?$/
+const DATE_LABEL =
+  /\b(?:date(?: d'emission| (?:de (?:la )?)?facture)?|(?<!\bcommande )(?:emise?(?: le)?|etablie le|emission))\s*:?$/
 const CLIENT_LABEL = /\b(?:client|facture a)\s*:?\s*$/
 const MAX_LINES_ABOVE = 6
+// From this number of values that differ between the two readings, the whole document is in doubt.
+const HARD_TO_READ_FROM = 2
 
 /** Keeps a copied value only if there is no reason to doubt it. */
 export function trustInvoice(
@@ -19,6 +24,7 @@ export function trustInvoice(
   readings: Readings,
 ): { fields: InvoiceFields; lines: InvoiceLine[]; warnings: Warning[] } {
   const warnings: Warning[] = []
+  const unconfirmed: string[] = []
 
   function trust<T>(
     path: string,
@@ -39,6 +45,7 @@ export function trustInvoice(
     const problem = findProblem(source)
     if (problem) return refuse(source, problem)
     if (!readings.every((reading) => isInText(source, reading))) {
+      unconfirmed.push(path)
       return refuse(source, 'valeur non confirmée par les deux lectures du document')
     }
 
@@ -103,6 +110,14 @@ export function trustInvoice(
     }
   })
 
+  if (unconfirmed.length >= HARD_TO_READ_FROM) {
+    warnings.unshift({
+      type: 'hard_to_read',
+      fields: unconfirmed,
+      message: 'Document difficile à lire : vérifiez toutes les valeurs.',
+    })
+  }
+
   return { fields, lines, warnings }
 }
 
@@ -157,7 +172,8 @@ function judgeNumberLabel(before: string): Verdict {
     const invoice = lastIndex(text, INVOICE_LABEL)
     const refused = lastIndex(text, REFUSED_LABEL)
     if (refused > invoice) return 'refused'
-    return invoice >= 0 && (hasSign || text.search(NUMBER_SIGN) >= 0) ? 'accepted' : 'unknown'
+    const isNumberLabel = hasSign || text.search(NUMBER_SIGN) >= 0 || SHORT_INVOICE_LABEL.test(text)
+    return invoice >= 0 && isNumberLabel ? 'accepted' : 'unknown'
   }
   return words ? judge(label) : closestAbove(linesAbove, judge)
 }

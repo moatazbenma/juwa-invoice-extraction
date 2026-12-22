@@ -119,6 +119,8 @@ describe('invoice number label', () => {
     ['09-1187', SCAN],
     ['FAC-2026-0342', MECA],
     ['2026-087', BOTANICA],
+    ['4471', 'FACT. 4471'],
+    ['4472', 'Fact. n° 4472'],
   ])('accepts %s', (number, text) => {
     expect(check('invoiceNumber', number, text)).toEqual(accepted(number))
   })
@@ -139,6 +141,8 @@ describe('invoice number label', () => {
     ['another label', 'Facture\nDevis n° D-12'],
     ['"Facturé à"', 'FACTURÉ À\nD-12'],
     ['"Facture" without n°', 'Facture D-12'],
+    ['"Pièce n°", which can be a machine part', 'Pièce n° D-12'],
+    ['a "FACT." that is not just before it', 'FACT. du client D-12'],
   ])('keeps the number with a warning after %s', (_case, text) => {
     expect(check('invoiceNumber', 'D-12', text)).toEqual(kept('D-12'))
   })
@@ -150,6 +154,8 @@ describe('invoice date label', () => {
     ['12 juin 2026', '2026-06-12', MECA],
     ['03/06/26', '2026-06-03', BOTANICA],
     ['28 mai 2026', '2026-05-28', "Date d'émission : 28 mai 2026 — Échéance : 30 jours"],
+    ['14 octobre 2026', '2026-10-14', 'Établie le : 14 octobre 2026'],
+    ['22/10/2026', '2026-10-22', 'Émission : 22/10/2026'],
   ])('accepts %s', (copied, value, text) => {
     expect(check('date', copied, text)).toEqual(accepted(value))
   })
@@ -158,6 +164,8 @@ describe('invoice date label', () => {
     ['due date on Meca', '12 juillet 2026', MECA],
     ['due date on Botanica', '03/07/26', BOTANICA],
     ['order date on the scan', '10/09/2009', SCAN],
+    ['order date after "établie le"', '02/10/2026', 'Commande établie le 02/10/2026'],
+    ['order date after "émission"', '02/10/2026', 'Commande émission : 02/10/2026'],
   ])('refuses the %s', (_case, copied, text) => {
     expect(check('date', copied, text)).toEqual(refused)
   })
@@ -201,6 +209,32 @@ describe('seller names', () => {
     const result = trustInvoice(copied, [text, text])
     expect(result.fields.otherSellerName.value).toBeNull()
     expect(result.warnings.some((warning) => warning.fields.includes('otherSellerName'))).toBe(false)
+  })
+})
+
+describe('document that is hard to read', () => {
+  const copied = { ...EMPTY, totalHT: '857,20', tva: '85,72', totalTTC: '1 003,92' }
+  const reading = 'Total HT 857,20\nTVA 85,72\nTTC 1 003,92'
+  const invoiceWarnings = (second: string) =>
+    trustInvoice(copied, [reading, second]).warnings.filter(({ type }) => type === 'hard_to_read')
+
+  test('warns once about the whole invoice if two values differ between the readings', () => {
+    expect(invoiceWarnings('Total HT 911,20\nTVA 91,12\nTTC 1 003,92')).toEqual([
+      {
+        type: 'hard_to_read',
+        fields: ['totalHT', 'tva'],
+        message: 'Document difficile à lire : vérifiez toutes les valeurs.',
+      },
+    ])
+  })
+
+  test('does not warn about the whole invoice for one different value', () => {
+    expect(invoiceWarnings('Total HT 911,20\nTVA 85,72\nTTC 1 003,92')).toEqual([])
+  })
+
+  test('does not count values that are missing from the invoice', () => {
+    const { warnings } = trustInvoice(EMPTY, [reading, reading])
+    expect(warnings.map(({ type }) => type)).not.toContain('hard_to_read')
   })
 })
 

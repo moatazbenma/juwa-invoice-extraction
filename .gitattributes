@@ -1,0 +1,2 @@
+# Without this line, Git on Windows changes the line endings inside the PDFs.
+*.pdf binary

@@ -3,6 +3,7 @@ import type { Check, Invoice, InvoiceFields, Warning } from '../shared/schema'
 export type ProcessedInvoice = Extract<Invoice, { status: 'processed' }>
 export type ReviewStatus = 'failed' | 'to_check' | 'no_gap'
 export type MainField = Exclude<keyof InvoiceFields, 'otherSellerName'>
+export type WarningPlace = 'top' | MainField | number
 
 const MAIN_FIELDS: MainField[] = ['supplier', 'invoiceNumber', 'date', 'totalHT', 'tva', 'totalTTC']
 const ORDER: ReviewStatus[] = ['failed', 'to_check', 'no_gap']
@@ -18,8 +19,9 @@ export function sortProblemsFirst(invoices: Invoice[]): Invoice[] {
   return invoices.toSorted((a, b) => ORDER.indexOf(getStatus(a)) - ORDER.indexOf(getStatus(b)))
 }
 
-/** Each warning is shown once: on its line, or under the last main field it names. */
-export function getWarningPlace(warning: Warning): MainField | number {
+/** Each warning is shown once: at the top, on its line, or under the last main field it names. */
+export function getWarningPlace(warning: Warning): WarningPlace {
+  if (warning.type === 'hard_to_read') return 'top'
   const lines = new Set(warning.fields.map((path) => /^lines\.(\d+)\./.exec(path)?.[1]))
   const [line] = lines
   if (lines.size === 1 && line !== undefined) return Number(line)

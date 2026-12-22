@@ -62,7 +62,13 @@ const checkSchema = z.object({
 })
 
 const warningSchema = z.object({
-  type: z.enum(['unreliable_value', 'unusual_label', 'other_seller', ...checkNameSchema.options]),
+  type: z.enum([
+    'hard_to_read', // about the whole invoice
+    'unreliable_value',
+    'unusual_label',
+    'other_seller',
+    ...checkNameSchema.options,
+  ]),
   fields: z.array(z.string()).min(1),
   message: text,
 })
