@@ -1,0 +1,755 @@
+[
+  {
+    "file": "facture_1_meca_precision.pdf",
+    "status": "processed",
+    "fields": {
+      "supplier": {
+        "value": "ATELIER MÉCA-PRÉCISION",
+        "source": "ATELIER MÉCA-PRÉCISION"
+      },
+      "otherSellerName": {
+        "value": null,
+        "source": null
+      },
+      "date": {
+        "value": "2026-06-12",
+        "source": "12 juin 2026"
+      },
+      "invoiceNumber": {
+        "value": "FAC-2026-0342",
+        "source": "FAC-2026-0342"
+      },
+      "totalHT": {
+        "value": 375300,
+        "source": "3 753,00 €"
+      },
+      "tva": {
+        "value": 75060,
+        "source": "750,60 €"
+      },
+      "totalTTC": {
+        "value": 450360,
+        "source": "4 503,60 €"
+      }
+    },
+    "lines": [
+      {
+        "description": {
+          "value": "Vérin hydraulique double effet VDE-80/45 Course 400 mm — joints Viton, tige chromée",
+          "source": "Vérin hydraulique double effet VDE-80/45\nCourse 400 mm — joints Viton, tige chromée"
+        },
+        "quantity": {
+          "value": 4,
+          "source": "4"
+        },
+        "unitPrice": {
+          "value": 48600,
+          "source": "486,00 €"
+        },
+        "lineTotal": {
+          "value": 194400,
+          "source": "1 944,00 €"
+        }
+      },
+      {
+        "description": {
+          "value": "Kit joints d'étanchéité réf. KJ-2214 Compatible pompes série P200",
+          "source": "Kit joints d'étanchéité réf. KJ-2214\nCompatible pompes série P200"
+        },
+        "quantity": {
+          "value": 12,
+          "source": "12"
+        },
+        "unitPrice": {
+          "value": 3850,
+          "source": "38,50 €"
+        },
+        "lineTotal": {
+          "value": 46200,
+          "source": "462,00 €"
+        }
+      },
+      {
+        "description": {
+          "value": "Usinage flasque acier S355 sur plan n° 6612-B Tolérance ±0,02 mm, traitement anticorrosion",
+          "source": "Usinage flasque acier S355 sur plan n° 6612-B\nTolérance ±0,02 mm, traitement anticorrosion"
+        },
+        "quantity": {
+          "value": 6,
+          "source": "6"
+        },
+        "unitPrice": {
+          "value": 15200,
+          "source": "152,00 €"
+        },
+        "lineTotal": {
+          "value": 91200,
+          "source": "912,00 €"
+        }
+      },
+      {
+        "description": {
+          "value": "Contrôle dimensionnel tridimensionnel Rapport de contrôle fourni (norme ISO 2768-f)",
+          "source": "Contrôle dimensionnel tridimensionnel\nRapport de contrôle fourni (norme ISO 2768-f)"
+        },
+        "quantity": {
+          "value": 1,
+          "source": "1"
+        },
+        "unitPrice": {
+          "value": 29000,
+          "source": "290,00 €"
+        },
+        "lineTotal": {
+          "value": 29000,
+          "source": "290,00 €"
+        }
+      },
+      {
+        "description": {
+          "value": "Forfait emballage et transport Livraison site Bourgoin-Jallieu, calage bois",
+          "source": "Forfait emballage et transport\nLivraison site Bourgoin-Jallieu, calage bois"
+        },
+        "quantity": {
+          "value": 1,
+          "source": "1"
+        },
+        "unitPrice": {
+          "value": 14500,
+          "source": "145,00 €"
+        },
+        "lineTotal": {
+          "value": 14500,
+          "source": "145,00 €"
+        }
+      }
+    ],
+    "warnings": [],
+    "checks": [
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.0.quantity",
+          "lines.0.unitPrice",
+          "lines.0.lineTotal"
+        ]
+      },
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.1.quantity",
+          "lines.1.unitPrice",
+          "lines.1.lineTotal"
+        ]
+      },
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.2.quantity",
+          "lines.2.unitPrice",
+          "lines.2.lineTotal"
+        ]
+      },
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.3.quantity",
+          "lines.3.unitPrice",
+          "lines.3.lineTotal"
+        ]
+      },
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.4.quantity",
+          "lines.4.unitPrice",
+          "lines.4.lineTotal"
+        ]
+      },
+      {
+        "name": "lines_vs_ht",
+        "status": "passed",
+        "fields": [
+          "lines.0.lineTotal",
+          "lines.1.lineTotal",
+          "lines.2.lineTotal",
+          "lines.3.lineTotal",
+          "lines.4.lineTotal",
+          "totalHT"
+        ]
+      },
+      {
+        "name": "ht_tva_vs_ttc",
+        "status": "passed",
+        "fields": [
+          "totalHT",
+          "tva",
+          "totalTTC"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "facture_2_studio_botanica.pdf",
+    "status": "processed",
+    "fields": {
+      "supplier": {
+        "value": "STUDIO BOTANICA",
+        "source": "STUDIO BOTANICA"
+      },
+      "otherSellerName": {
+        "value": "Lou Huet",
+        "source": "Lou Huet"
+      },
+      "date": {
+        "value": "2026-06-03",
+        "source": "03/06/26"
+      },
+      "invoiceNumber": {
+        "value": "2026-087",
+        "source": "2026-087"
+      },
+      "totalHT": {
+        "value": 104000,
+        "source": "1 040€"
+      },
+      "tva": {
+        "value": 20800,
+        "source": "208€"
+      },
+      "totalTTC": {
+        "value": 124800,
+        "source": "1 248€"
+      }
+    },
+    "lines": [
+      {
+        "description": {
+          "value": "Tonte et débroussaillage (1 200 m²)",
+          "source": "Tonte et débroussaillage (1 200 m²)"
+        },
+        "quantity": {
+          "value": 1,
+          "source": "1"
+        },
+        "unitPrice": {
+          "value": 32000,
+          "source": "320€"
+        },
+        "lineTotal": {
+          "value": 32000,
+          "source": "320€"
+        }
+      },
+      {
+        "description": {
+          "value": "Taille de haies et évacuation",
+          "source": "Taille de haies et évacuation"
+        },
+        "quantity": {
+          "value": 4,
+          "source": "4"
+        },
+        "unitPrice": {
+          "value": 9500,
+          "source": "95€"
+        },
+        "lineTotal": {
+          "value": 28500,
+          "source": "285€"
+        }
+      },
+      {
+        "description": {
+          "value": "Plantation massifs (fourniture incluse)",
+          "source": "Plantation massifs (fourniture incluse)"
+        },
+        "quantity": {
+          "value": 1,
+          "source": "1"
+        },
+        "unitPrice": {
+          "value": 14000,
+          "source": "140€"
+        },
+        "lineTotal": {
+          "value": 14000,
+          "source": "140€"
+        }
+      },
+      {
+        "description": {
+          "value": "Traitement phytosanitaire doux",
+          "source": "Traitement phytosanitaire doux"
+        },
+        "quantity": {
+          "value": 3,
+          "source": "3"
+        },
+        "unitPrice": {
+          "value": 6000,
+          "source": "60€"
+        },
+        "lineTotal": {
+          "value": 18000,
+          "source": "180€"
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "type": "other_seller",
+        "fields": [
+          "supplier",
+          "otherSellerName"
+        ],
+        "message": "Un autre nom de vendeur figure sur la facture : Lou Huet."
+      },
+      {
+        "type": "line_total",
+        "fields": [
+          "lines.1.quantity",
+          "lines.1.unitPrice",
+          "lines.1.lineTotal"
+        ],
+        "message": "Ligne 2 : 4 × 95,00 € = 380,00 €, mais la facture indique 285,00 €."
+      },
+      {
+        "type": "lines_vs_ht",
+        "fields": [
+          "lines.0.lineTotal",
+          "lines.1.lineTotal",
+          "lines.2.lineTotal",
+          "lines.3.lineTotal",
+          "totalHT"
+        ],
+        "message": "Le total HT indiqué est de 1 040,00 €, mais la somme des lignes est de 925,00 €. Avec les lignes recalculées, la somme est de 1 020,00 €."
+      }
+    ],
+    "checks": [
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.0.quantity",
+          "lines.0.unitPrice",
+          "lines.0.lineTotal"
+        ]
+      },
+      {
+        "name": "line_total",
+        "status": "gap",
+        "fields": [
+          "lines.1.quantity",
+          "lines.1.unitPrice",
+          "lines.1.lineTotal"
+        ]
+      },
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.2.quantity",
+          "lines.2.unitPrice",
+          "lines.2.lineTotal"
+        ]
+      },
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.3.quantity",
+          "lines.3.unitPrice",
+          "lines.3.lineTotal"
+        ]
+      },
+      {
+        "name": "lines_vs_ht",
+        "status": "gap",
+        "fields": [
+          "lines.0.lineTotal",
+          "lines.1.lineTotal",
+          "lines.2.lineTotal",
+          "lines.3.lineTotal",
+          "totalHT"
+        ]
+      },
+      {
+        "name": "ht_tva_vs_ttc",
+        "status": "passed",
+        "fields": [
+          "totalHT",
+          "tva",
+          "totalTTC"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "facture_3_scan_2009.pdf",
+    "status": "processed",
+    "fields": {
+      "supplier": {
+        "value": "SARL ROULEMENTS & TRANSMISSIONS",
+        "source": "SARL ROULEMENTS & TRANSMISSIONS"
+      },
+      "otherSellerName": {
+        "value": null,
+        "source": null
+      },
+      "date": {
+        "value": "2009-09-17",
+        "source": "17/09/2009"
+      },
+      "invoiceNumber": {
+        "value": "09-1187",
+        "source": "09-1187"
+      },
+      "totalHT": {
+        "value": 33895,
+        "source": "338,95"
+      },
+      "tva": {
+        "value": 6643,
+        "source": "66,43"
+      },
+      "totalTTC": {
+        "value": 40538,
+        "source": "405,38 EUR"
+      }
+    },
+    "lines": [
+      {
+        "description": {
+          "value": "Roulement a billes SKF 6208-2RS",
+          "source": "Roulement a billes SKF 6208-2RS"
+        },
+        "quantity": {
+          "value": 8,
+          "source": "8"
+        },
+        "unitPrice": {
+          "value": 1460,
+          "source": "14,60"
+        },
+        "lineTotal": {
+          "value": 11680,
+          "source": "116,80"
+        }
+      },
+      {
+        "description": {
+          "value": "Courroie trapezoidale SPZ 1250",
+          "source": "Courroie trapezoidale SPZ 1250"
+        },
+        "quantity": {
+          "value": 6,
+          "source": "6"
+        },
+        "unitPrice": {
+          "value": 985,
+          "source": "9,85"
+        },
+        "lineTotal": {
+          "value": 5910,
+          "source": "59,10"
+        }
+      },
+      {
+        "description": {
+          "value": "Graisse lithium EP2 - cartouche 400g",
+          "source": "Graisse lithium EP2 - cartouche 400g"
+        },
+        "quantity": {
+          "value": 24,
+          "source": "24"
+        },
+        "unitPrice": {
+          "value": 420,
+          "source": "4,20"
+        },
+        "lineTotal": {
+          "value": 10080,
+          "source": "100,80"
+        }
+      },
+      {
+        "description": {
+          "value": "Joint spi 45x62x8 nitrile",
+          "source": "Joint spi 45x62x8 nitrile"
+        },
+        "quantity": {
+          "value": 15,
+          "source": "15"
+        },
+        "unitPrice": {
+          "value": 295,
+          "source": "2,95"
+        },
+        "lineTotal": {
+          "value": 4425,
+          "source": "44,25"
+        }
+      },
+      {
+        "description": {
+          "value": "Port et emballage",
+          "source": "Port et emballage"
+        },
+        "quantity": {
+          "value": 1,
+          "source": "1"
+        },
+        "unitPrice": {
+          "value": 1800,
+          "source": "18,00"
+        },
+        "lineTotal": {
+          "value": 1800,
+          "source": "18,00"
+        }
+      }
+    ],
+    "warnings": [],
+    "checks": [
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.0.quantity",
+          "lines.0.unitPrice",
+          "lines.0.lineTotal"
+        ]
+      },
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.1.quantity",
+          "lines.1.unitPrice",
+          "lines.1.lineTotal"
+        ]
+      },
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.2.quantity",
+          "lines.2.unitPrice",
+          "lines.2.lineTotal"
+        ]
+      },
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.3.quantity",
+          "lines.3.unitPrice",
+          "lines.3.lineTotal"
+        ]
+      },
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.4.quantity",
+          "lines.4.unitPrice",
+          "lines.4.lineTotal"
+        ]
+      },
+      {
+        "name": "lines_vs_ht",
+        "status": "passed",
+        "fields": [
+          "lines.0.lineTotal",
+          "lines.1.lineTotal",
+          "lines.2.lineTotal",
+          "lines.3.lineTotal",
+          "lines.4.lineTotal",
+          "totalHT"
+        ]
+      },
+      {
+        "name": "ht_tva_vs_ttc",
+        "status": "passed",
+        "fields": [
+          "totalHT",
+          "tva",
+          "totalTTC"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "facture_4_hydrofluid_encodage.pdf",
+    "status": "processed",
+    "fields": {
+      "supplier": {
+        "value": "HYDROFLUID COMPOSANTS",
+        "source": "HYDROFLUID COMPOSANTS"
+      },
+      "otherSellerName": {
+        "value": null,
+        "source": null
+      },
+      "date": {
+        "value": "2026-05-28",
+        "source": "28 mai 2026"
+      },
+      "invoiceNumber": {
+        "value": "HF-2026-1043",
+        "source": "HF-2026-1043"
+      },
+      "totalHT": {
+        "value": 116740,
+        "source": "1 167,40 €"
+      },
+      "tva": {
+        "value": 23348,
+        "source": "233,48 €"
+      },
+      "totalTTC": {
+        "value": 140088,
+        "source": "1 400,88 €"
+      }
+    },
+    "lines": [
+      {
+        "description": {
+          "value": "HF-EL220 — Électrovanne 4/3 centre fermé 220 V",
+          "source": "HF-EL220 — Électrovanne 4/3 centre fermé 220 V"
+        },
+        "quantity": {
+          "value": 3,
+          "source": "3"
+        },
+        "unitPrice": {
+          "value": 18740,
+          "source": "187,40 €"
+        },
+        "lineTotal": {
+          "value": 56220,
+          "source": "562,20 €"
+        }
+      },
+      {
+        "description": {
+          "value": "HF-FP60 — Filtre pression 60 µm avec indicateur",
+          "source": "HF-FP60 — Filtre pression 60 µm avec indicateur"
+        },
+        "quantity": {
+          "value": 5,
+          "source": "5"
+        },
+        "unitPrice": {
+          "value": 4290,
+          "source": "42,90 €"
+        },
+        "lineTotal": {
+          "value": 21450,
+          "source": "214,50 €"
+        }
+      },
+      {
+        "description": {
+          "value": "HF-FLEX12 — Flexible hydraulique 1/2\" long. 1,5 m",
+          "source": "HF-FLEX12 — Flexible hydraulique 1/2\" long. 1,5 m"
+        },
+        "quantity": {
+          "value": 10,
+          "source": "10"
+        },
+        "unitPrice": {
+          "value": 2635,
+          "source": "26,35 €"
+        },
+        "lineTotal": {
+          "value": 26350,
+          "source": "263,50 €"
+        }
+      },
+      {
+        "description": {
+          "value": "HF-MANO100 — Manomètre glycérine 0-250 bar Ø100",
+          "source": "HF-MANO100 — Manomètre glycérine 0-250 bar Ø100"
+        },
+        "quantity": {
+          "value": 4,
+          "source": "4"
+        },
+        "unitPrice": {
+          "value": 3180,
+          "source": "31,80 €"
+        },
+        "lineTotal": {
+          "value": 12720,
+          "source": "127,20 €"
+        }
+      }
+    ],
+    "warnings": [],
+    "checks": [
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.0.quantity",
+          "lines.0.unitPrice",
+          "lines.0.lineTotal"
+        ]
+      },
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.1.quantity",
+          "lines.1.unitPrice",
+          "lines.1.lineTotal"
+        ]
+      },
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.2.quantity",
+          "lines.2.unitPrice",
+          "lines.2.lineTotal"
+        ]
+      },
+      {
+        "name": "line_total",
+        "status": "passed",
+        "fields": [
+          "lines.3.quantity",
+          "lines.3.unitPrice",
+          "lines.3.lineTotal"
+        ]
+      },
+      {
+        "name": "lines_vs_ht",
+        "status": "passed",
+        "fields": [
+          "lines.0.lineTotal",
+          "lines.1.lineTotal",
+          "lines.2.lineTotal",
+          "lines.3.lineTotal",
+          "totalHT"
+        ]
+      },
+      {
+        "name": "ht_tva_vs_ttc",
+        "status": "passed",
+        "fields": [
+          "totalHT",
+          "tva",
+          "totalTTC"
+        ]
+      }
+    ]
+  }
+]

@@ -10,7 +10,8 @@
     "dev": "vite",
     "typecheck": "tsc",
     "build": "tsc && vite build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "pipeline": "tsx --env-file-if-exists=.env src/pipeline/index.ts"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

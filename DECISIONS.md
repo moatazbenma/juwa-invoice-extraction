@@ -108,16 +108,23 @@ Each check has one of three statuses: passed, gap or not checked. If an amount i
 |---|---|
 | Network, rate limit (429), server error (5xx) | SDK retry with increasing waits, for up to about 1 minute |
 | Invalid LLM answer | One more try, then the invoice fails |
-| Damaged PDF | No retry, the invoice fails |
-| Wrong API key (Google answers 400, not 401) or no API budget (402) | Stop the whole run with a clear message |
+| Damaged, empty or fake PDF | No retry, the invoice fails |
+| Missing or wrong API key, no API budget (402), missing or empty folder | Stop the whole run with a clear message |
 
 - Set the request timeout to 60 seconds.
+- Google answers 400 for a wrong key and for a damaged PDF. The code reads the reason in the answer (`API_KEY_INVALID`) to tell them apart.
+- `results.json` is written only at the end, so a stopped run keeps the last good results.
 - Process invoices one by one.
 - A failed invoice stays in the JSON and appears on the page: "Cette facture n'a pas pu être lue. Merci de la saisir à la main." The technical detail goes in the console.
 
 **Reason:** retry only the errors that can go away. A wrong API key or a missing API budget is a setup problem that affects every invoice. It is not one failed invoice, so stopping does not break the rule that one failure must not stop the others.
 
 **Rejected:** a custom retry loop. It gives an exact number of attempts, but adds code to test.
+
+**Known limits:**
+
+- If the daily free quota is used up, waiting does not help. Each invoice waits about one minute, then fails.
+- If the network is down for the whole run, every invoice fails and these results replace the previous ones.
 
 ### 8. Interface
 
