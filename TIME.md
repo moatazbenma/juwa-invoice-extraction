@@ -11,5 +11,5 @@ Real time, measured with the computer clock (UTC). Review time is not included u
 | 4 | Schema and accounting checks | 30 min | 1 min | 22 Dec, 16:26 to 16:27. Built with Claude Code. |
 | 5 | LLM extraction and trust checks | 60 min | 5 min | 22 Dec, 17:08 to 17:13. Built with Claude Code. Includes the null rule fix. |
 | 6 | Errors and final JSON | 30 min | 6 min | 22 Dec, 17:16 to 17:22. Built with Claude Code. |
-| 7 | Web page | 75 min | | |
+| 7 | Web page | 75 min | 4 min | 22 Dec, 17:25 to 17:28. Built with Claude Code. |
 | 8 | README, unseen invoice, final review | 40 min | | |
