@@ -1,0 +1,190 @@
+# Decisions
+
+Goal: read supplier invoices automatically for GARNIER's accountants. They prefer an empty field to a wrong value.
+
+Pipeline: folder of PDFs, then Mistral OCR, then a Mistral LLM with structured output, then Zod validation, then accounting checks, then JSON. One web page shows the results.
+
+## Settled decisions
+
+### 1. How the tool decides that a value is not reliable
+
+**Decision:** four signals, all checked by code.
+
+1. **Evidence:** the value must exist in the OCR text.
+2. **Format and label:** the date must be valid, and the closest label before the value must fit the field (see decision 11).
+3. **OCR score:** a low score means the text is hard to read.
+4. **Accounting:** the amounts must match.
+
+**Reason:** each signal catches a different error. On the 2009 scan, `0064` is handwritten on the page, so the evidence check accepts it as an invoice number. The label check rejects it, because it follows "cheque n".
+
+**Rejected:** asking the LLM how confident it is. It can give a high score to a wrong value.
+
+**Known limit:** if the OCR misreads a supplier, date, invoice number or description with a high score, the tool may not detect it. Misread amounts are usually caught by the accounting checks. For this reason, the page shows the original PDF next to the data.
+
+### 2. Null or printed value
+
+**Decision:**
+
+- We doubt our reading: null + warning.
+- The reading is good, but the amounts do not match: keep the printed value + warning.
+
+**Reason:** a gap does not tell us which amount is wrong. The warning describes the gap without saying who made the mistake, and the accountant checks the PDF.
+
+**Rejected:** emptying every amount involved in a gap. Studio Botanica would lose amounts that were read correctly.
+
+**Known limit:** we cannot be certain that the invoice is wrong and not the OCR. We rely on the OCR score and on the other totals. On Botanica, 1 040 + 208 = 1 248, so 1 040 was probably read correctly.
+
+### 3. Studio Botanica (invoice 2)
+
+**Decision:** keep every value as printed and add warnings.
+
+| Element | Shown | Warning |
+|---|---|---|
+| Hedge trimming line | 95, 4 and 285 | 4 × 95 = 380, but the invoice shows 285 |
+| Total HT | 1 040 | Printed lines add up to 925, recalculated lines to 1 020 |
+| Total TTC | 1 248 | None: 1 040 + 208 = 1 248 |
+| Supplier | Studio Botanica | Another name is printed: Lou Huet |
+
+**Reason:** 285 is exactly 3 × 95, so the quantity could be wrong instead of the line total. The same phone number is printed for both names, so they are probably the same business.
+
+**Rejected:** replacing 285 with 380. That would be an invented value.
+
+**Consequence:** the tool also extracts three things that are not in the requested fields: the printed line total, the TVA amount and any other seller name. With only quantity and unit price, it would find a gap of 20 on the total but could not show which line has the problem. The rule must work for any invoice, with no code specific to Botanica.
+
+### 4. Data schema
+
+**Decision:**
+
+- Each field has a `value` (or null) and a `source`, the exact text from the OCR.
+- Each invoice has one list of warnings. Each warning names the fields it concerns.
+- Each invoice has a list of accounting checks with their status (see decision 6).
+- There are two schemas: one for the LLM answer and one for the final JSON.
+- Only the code writes warnings.
+
+**Reason:** one warning can concern several fields, such as the total HT and the lines on Botanica.
+
+**Rejected:** warnings stored inside each field. The HT warning would be duplicated or attached to one arbitrary field.
+
+**Guarantee:** the final Zod schema rejects an invoice that has a null field without a warning for it, and a test covers this rule.
+
+### 5. Parsing amounts and dates
+
+**Decision:** the LLM copies the text and the code converts it. An unknown format gives null + warning. Calculations are done in cents. Dates are read as day/month/year.
+
+**Reason:** the code is predictable and can be tested.
+
+**Rejected:** letting the LLM convert. It knows more formats, but its mistakes are silent.
+
+**Case `03/06/26`:** the result is 3 June 2026, without a warning, because French invoices use day/month/year. The original text stays in `source`. The due date `03/07/26` supports this reading, but that was checked by hand, not by the code.
+
+**Known limit:** a foreign supplier who writes the month first would be misread. This must be written in the README.
+
+**Implementation note:** a unit price can have more than two decimals. Round the result of the multiplication, not the unit price.
+
+### 6. Accounting checks
+
+**Decision:** three checks.
+
+| Check | Tolerance |
+|---|---|
+| Quantity × unit price vs printed line total | 1 cent |
+| Sum of printed line totals vs total HT | 1 cent per line |
+| Total HT + printed TVA vs total TTC | 1 cent |
+
+Each check has one of three statuses: passed, gap or not checked. If an amount is missing, the status is "not checked" and the accountant sees why. Null is never treated as 0.
+
+**Reason:** suppliers round differently, and false warnings would make the accountant stop reading them. Using the printed TVA means that no rate is fixed in the code. The 2009 invoice uses 19.6%.
+
+**Rejected:** a fixed 20% TVA rate, and an exact match with no tolerance.
+
+**Known limit:** the tolerance can hide a real error of a few cents.
+
+### 7. Errors and retries
+
+**Decision:**
+
+| Error | Action |
+|---|---|
+| Network, rate limit (429), server error (5xx) | SDK retry with increasing waits, for up to about 1 minute |
+| Invalid LLM answer | One more try, then the invoice fails |
+| Damaged PDF | No retry, the invoice fails |
+| Wrong API key (401) | Stop the whole run with a clear message |
+
+- Set the request timeout to about 60 seconds. The SDK default for a chat request is 5 minutes.
+- Process invoices one by one.
+- A failed invoice stays in the JSON and appears on the page: "Cette facture n'a pas pu être lue. Merci de la saisir à la main." The technical detail goes in the console.
+
+**Reason:** retry only the errors that can go away. A wrong API key is a setup problem that affects every invoice. It is not one failed invoice, so stopping does not break the rule that one failure must not stop the others.
+
+**Rejected:** a custom retry loop. It gives an exact number of attempts, but adds code to test.
+
+### 8. Interface
+
+**Decision:**
+
+- In the first 5 seconds, the accountant sees how many invoices need attention, and a list with one status per invoice: "À vérifier", "Aucun écart détecté" or "Échec". Problems come first.
+- Opening an invoice shows the original PDF next to the extracted fields. Warnings appear beside the fields they concern.
+- An empty field says "Non lu, à saisir", so it does not look like a display bug.
+- An invoice with a "not checked" result has the status "À vérifier".
+- All text is in French, with no technical terms. The page has loading and error states.
+
+**Reason:** the accountant first needs to know where to look. "Aucun écart détecté" is more honest than "Correct", because some reading errors cannot be detected.
+
+**Rejected:** one large table with every field. It hides the problems.
+
+### 9. Stack
+
+**Decision:** Vite + React + TypeScript. Vitest runs the tests and tsx runs the script. The script writes the JSON, and the page reads it as a static file.
+
+**Reason:** the page only displays results, so it needs no server. The API key stays in the script and never reaches the browser. The results are committed in `public/`, so the page opens without an API key.
+
+**Rejected:** Next.js. Its server features would help if the accountant uploaded PDFs from the page, but that is out of scope.
+
+### 10. What to cut first
+
+Cut in this order:
+
+1. Visual polish.
+2. Sorting and filters in the list.
+3. Showing the source text on the page. It stays in the JSON.
+4. The OCR score signal. If it is cut, update decision 1 and the README.
+
+Never cut: null + warning, the three checks, isolation of failed invoices, the PDF next to the data, the README, and the tests for parsing and checks.
+
+### 11. Evidence and label rules
+
+**Decision:**
+
+- **Comparing texts:** ignore spaces, accents and capital letters. Match whole numbers only, so `40€` does not match inside `1 040€`.
+- **Labels:** the closest label before the value wins.
+
+| Field | Label | Result |
+|---|---|---|
+| Invoice number | "facture" with n°, no or numéro, even on two lines | Accepted |
+| Invoice number | chèque, commande, plan | Null + warning |
+| Invoice number | Any other label | Value + warning |
+| Invoice date | échéance, commande | Null + warning |
+
+- **Client:** "FACTURÉ À" introduces the client and is not an invoice number label. If the supplier found is GARNIER, it is the client: null + warning.
+- **No TVA on the invoice:** the HT + TVA vs TTC check is "not checked".
+
+**Reason:** a value can be printed on the page and still belong to another field. The 2009 scan prints an order date, `10/09/2009`, and Meca-Precision prints a due date, `12 juillet 2026`.
+
+**Known limit:** the label lists come from four invoices.
+
+## Out of scope
+
+- Login and database.
+- Uploading invoices from the page.
+- Editing or correcting values on the page.
+- Export to accounting software.
+- Automatic correction of an invoice.
+- Foreign date and amount formats.
+- AI providers other than Mistral.
+
+## Open questions
+
+1. **OCR score threshold:** what counts as a low score? It will be chosen from the real scores of the four invoices, which is a small sample.
+2. **Invoice 4:** does Mistral OCR read the image, or the corrupted hidden text layer?
+3. **2009 scan:** does the OCR read `09-1187` and `17/09/2009` correctly under the handwriting?
+4. **Table layout:** does the OCR keep quantities and prices separate? If not, removing spaces could join `4` and `486,00`.

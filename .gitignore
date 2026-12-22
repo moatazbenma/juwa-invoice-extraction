@@ -11,3 +11,6 @@ docs/sujet.pdf
 __MACOSX/
 ._*
 .DS_Store
+
+# local working notes
+PLAN.md
