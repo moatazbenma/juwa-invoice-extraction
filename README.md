@@ -4,15 +4,7 @@ Les comptables de GARNIER recopient à la main les factures de leurs fournisseur
 
 **Règle principale : mieux vaut un champ vide qu'une valeur fausse.** Si les deux lectures ne donnent pas la même valeur, elle n'est pas affichée. La page indique « Non lu, à saisir » et explique pourquoi.
 
-```mermaid
-flowchart TD
-    A[Dossier de PDF] --> B[Gemini lit chaque page<br/>2 lectures séparées]
-    B --> C[Gemini recopie les champs<br/>sans rien convertir]
-    C --> D[Le code compare chaque valeur<br/>aux deux lectures]
-    D --> E[Le code vérifie les montants]
-    E --> F[public/results.json]
-    F --> G[Page web pour le comptable]
-```
+![Schéma du projet. Le script Node.js lit deux fois chaque PDF avec Gemini (ocr.ts), recopie les champs avec Gemini (extract.ts), valide la copie avec Zod, écarte les valeurs douteuses (trust.ts, qui appelle parse.ts), vérifie les montants (checks.ts), puis valide le résultat avec Zod. index.ts lance chaque étape et isole les factures en échec. Le dossier public/ reçoit results.json et une copie des PDF, que la page web React affiche côte à côte dans le navigateur.](docs/architecture.png)
 
 ## Installation
 
