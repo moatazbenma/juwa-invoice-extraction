@@ -2,7 +2,7 @@
 
 Goal: read supplier invoices automatically for GARNIER's accountants. They prefer an empty field to a wrong value.
 
-Pipeline: folder of PDFs, then a first Gemini call that copies the page text, then a second Gemini call that copies the fields from that text (structured output), then Zod validation, then accounting checks, then JSON. One web page shows the results.
+Pipeline: folder of PDFs, then two separate Gemini readings of the page text, then another Gemini call that copies the fields from the first reading (structured output), then Zod validation, then accounting checks, then JSON. One web page shows the results.
 
 ## Settled decisions
 
@@ -10,7 +10,7 @@ Pipeline: folder of PDFs, then a first Gemini call that copies the page text, th
 
 **Decision:** four signals, all checked by code.
 
-1. **Evidence:** the value must exist in the OCR text.
+1. **Evidence:** the value must exist in two separate readings of the PDF. If a word is misread, the two readings often differ.
 2. **Format and label:** the date must be valid, and the closest label before the value must fit the field (see decision 11).
 3. **[illisible]:** the model writes this word in place of text it cannot read. A field that contains it becomes null + warning.
 4. **Accounting:** the amounts must match.
@@ -19,7 +19,7 @@ Pipeline: folder of PDFs, then a first Gemini call that copies the page text, th
 
 **Rejected:** asking the LLM how confident it is. It can give a high score to a wrong value.
 
-**Known limit:** the model decides by itself what it cannot read. If it misreads a supplier, date, invoice number or description without writing [illisible], the tool may not detect it. Misread amounts are usually caught by the accounting checks. For this reason, the page shows the original PDF next to the data.
+**Known limit:** if both readings make the same mistake on a supplier, date, invoice number or description, the tool may not detect it. Misread amounts are usually caught by the accounting checks. For this reason, the page shows the original PDF next to the data.
 
 ### 2. Null or printed value
 
@@ -32,7 +32,7 @@ Pipeline: folder of PDFs, then a first Gemini call that copies the page text, th
 
 **Rejected:** emptying every amount involved in a gap. Studio Botanica would lose amounts that were read correctly.
 
-**Known limit:** we cannot be certain that the invoice is wrong and not the OCR. We rely on the [illisible] signal and on the other totals. On Botanica, 1 040 + 208 = 1 248, so 1 040 was probably read correctly.
+**Known limit:** we cannot be certain that the invoice is wrong and not the OCR. We rely on the two readings and on the other totals. On Botanica, 1 040 + 208 = 1 248, so 1 040 was probably read correctly.
 
 ### 3. Studio Botanica (invoice 2)
 
@@ -58,6 +58,7 @@ Pipeline: folder of PDFs, then a first Gemini call that copies the page text, th
 - Each field has a `value` (or null) and a `source`, the exact text from the OCR.
 - Each invoice has one list of warnings. Each warning names the fields it concerns.
 - Each invoice has a list of accounting checks with their status (see decision 6).
+- A null field needs a warning that gives the reason. An accounting warning ("gap" or "not checked") is not enough.
 - There are two schemas: one for the LLM answer and one for the final JSON.
 - Only the code writes warnings.
 
@@ -160,11 +161,13 @@ Never cut: null + warning, the three checks, isolation of failed invoices, the P
 | Field | Label | Result |
 |---|---|---|
 | Invoice number | "facture" with n°, no or numéro, even on two lines | Accepted |
-| Invoice number | chèque, commande, plan | Null + warning |
+| Invoice number | chèque, commande, plan, échéance | Null + warning |
 | Invoice number | Any other label | Value + warning |
-| Invoice date | échéance, commande | Null + warning |
+| Invoice date | "date", "date d'émission", "émise le" | Accepted |
+| Invoice date | chèque, commande, plan, échéance | Null + warning |
+| Invoice date | Any other label | Value + warning |
 
-- **Client:** "FACTURÉ À" introduces the client and is not an invoice number label. If the supplier found is GARNIER, it is the client: null + warning.
+- **Client:** "FACTURÉ À" introduces the client and is not an invoice number label. A supplier called GARNIER, or a name just after "Client" or "Facturé à", is the client: null + warning.
 - **No TVA on the invoice:** the HT + TVA vs TTC check is "not checked".
 
 **Reason:** a value can be printed on the page and still belong to another field. The 2009 scan prints an order date, `10/09/2009`, and Meca-Precision prints a due date, `12 juillet 2026`.
@@ -179,16 +182,16 @@ Never cut: null + warning, the three checks, isolation of failed invoices, the P
 
 **Consequences:**
 
-- Gemini gives no score per word, so the [illisible] signal replaces the OCR score (see decision 1).
+- Gemini gives no score per word. Two separate readings of each PDF replace the OCR score, and [illisible] is an extra signal (see decision 1).
 - Only the image of each page is sent to the model, not the text layer inside the PDF, which can be corrupted.
-- The two calls stay separate, so the code can check every copied field against the page text.
+- Reading the page and copying the fields stay separate, so the code can check every copied field against the page text.
 
 **Rejected:** one call from the PDF directly to the fields. There would be no page text to check the fields against.
 
 **Known limits:**
 
+- **Two readings can make the same mistake.** They use the same model, so they are not fully independent. They also cost one more call per invoice.
 - **The [illisible] signal is weak.** The 2009 scan was read four times. The client name, covered by handwriting, was wrong every time ("SAPV10", "APM 10", "APY 10", "GAP10") and never marked [illisible]. The handwritten "??/10" became "22/10" twice. The invoice number and date were correct every time.
-- Two readings of the same PDF can be different.
 - On the free tier, Google can use the content to improve its products. Real invoices need a paid plan.
 
 ## Out of scope
@@ -211,3 +214,11 @@ Tested on 22 December with `gemini-3.5-flash-lite`.
 | 2009 scan: are `09-1187` and `17/09/2009` correct? | Yes, and separate from the handwriting. |
 | Invoice 2: is `285€` copied without correction? | Yes. |
 | Are quantities and prices separate? | Yes, every table keeps its separators. |
+
+## Extraction test results
+
+The four invoices were processed twice on 22 December, with new readings each time. All 100 expected values (fields and lines) were the same as on the PDFs, both times.
+
+- The only warnings were the expected ones on Studio Botanica: the other seller name, the 285 line and the total HT.
+- On the 2009 scan, the client name was misread in every reading, and the two readings never agreed ("GPY10" and "APM 10", then "APY 10" and "GPY10"). The client name is not an extracted field.
+- Four invoices are a small sample. The code was written with these invoices in view, so a new layout can give worse results.

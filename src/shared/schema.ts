@@ -1,5 +1,29 @@
 import { z } from 'zod'
 
+// Schema 1: the answer of the LLM. Only copied text, never a converted value.
+const copiedText = z.string().nullable()
+
+export const copiedInvoiceSchema = z.object({
+  supplier: copiedText,
+  otherSellerName: copiedText,
+  date: copiedText,
+  invoiceNumber: copiedText,
+  totalHT: copiedText,
+  tva: copiedText,
+  totalTTC: copiedText,
+  lines: z.array(
+    z.object({
+      description: copiedText,
+      quantity: copiedText,
+      unitPrice: copiedText,
+      lineTotal: copiedText,
+    }),
+  ),
+})
+
+export type CopiedInvoice = z.infer<typeof copiedInvoiceSchema>
+
+// Schema 2: the final JSON.
 // A value always comes with the text it was copied from. An empty value may have no source.
 function field<T extends z.ZodType>(value: T) {
   return z.union([
@@ -38,7 +62,7 @@ const checkSchema = z.object({
 })
 
 const warningSchema = z.object({
-  type: z.enum(['unreliable_value', ...checkNameSchema.options]),
+  type: z.enum(['unreliable_value', 'unusual_label', 'other_seller', ...checkNameSchema.options]),
   fields: z.array(z.string()).min(1),
   message: text,
 })
