@@ -15,6 +15,8 @@ Pipeline: folder of PDFs, then two separate Gemini readings of the page text, th
 3. **[illisible]:** the model writes this word in place of text it cannot read. A field that contains it becomes null + warning.
 4. **Accounting:** the amounts must match.
 
+If two values or more differ between the two readings, the whole document is in doubt. The invoice gets one more warning, shown at the top: "Document difficile à lire : vérifiez toutes les valeurs."
+
 **Reason:** each signal catches a different error. On the 2009 scan, `0064` is handwritten on the page, so the evidence check accepts it as an invoice number. The label check rejects it, because it follows "cheque n".
 
 **Rejected:** asking the LLM how confident it is. It can give a high score to a wrong value.
@@ -167,10 +169,10 @@ Never cut: null + warning, the three checks, isolation of failed invoices, the P
 
 | Field | Label | Result |
 |---|---|---|
-| Invoice number | "facture" with n°, no or numéro, even on two lines | Accepted |
+| Invoice number | "facture" with n°, no or numéro, even on two lines, or "FACT." just before the number | Accepted |
 | Invoice number | chèque, commande, plan, échéance | Null + warning |
 | Invoice number | Any other label | Value + warning |
-| Invoice date | "date", "date d'émission", "émise le" | Accepted |
+| Invoice date | "date", "date d'émission", "émission", "émise le", "établie le" | Accepted |
 | Invoice date | chèque, commande, plan, échéance | Null + warning |
 | Invoice date | Any other label | Value + warning |
 
@@ -179,7 +181,14 @@ Never cut: null + warning, the three checks, isolation of failed invoices, the P
 
 **Reason:** a value can be printed on the page and still belong to another field. The 2009 scan prints an order date, `10/09/2009`, and Meca-Precision prints a due date, `12 juillet 2026`.
 
-**Known limit:** the label lists come from four invoices.
+**Labels left out on purpose:**
+
+- "Pièce n°": it can also introduce a machine part number.
+- "Lyon, le": "le" alone can also introduce another date, such as a payment date.
+
+These values are kept with a warning.
+
+**Known limit:** the label lists come from seven invoices, three of them invented.
 
 ### 12. AI provider: Google Gemini
 
@@ -229,3 +238,19 @@ The four invoices were processed twice on 22 December, with new readings each ti
 - The only warnings were the expected ones on Studio Botanica: the other seller name, the 285 line and the total HT.
 - On the 2009 scan, the client name was misread in every reading, and the two readings never agreed ("GPY10" and "APM 10", then "APY 10" and "GPY10"). The client name is not an extracted field.
 - Four invoices are a small sample. The code was written with these invoices in view, so a new layout can give worse results.
+
+## Unseen invoice test results
+
+Three invented invoices, with new layouts and labels, were read three times on 22 December with new readings each time. A fourth file is a much worse copy of the scan, made to find the limit. It was read twice. The results below are from after the changes that came out of this test (the warning for the whole document and three new labels).
+
+| Invoice | Result |
+|---|---|
+| Two pages, 5.5% TVA, 14 lines, a running total carried to page 2 | All 62 values correct. The running total is not taken as a line. |
+| 10% discount, no invoice number, a quote number and a client code as traps | All values correct. The number stays empty. The discount creates a gap warning on the total HT. |
+| Tilted scan, one line total under a stain | All values correct. The hidden amount stays empty, and the tool does not calculate it. |
+| Almost unreadable scan | 6 wrong values shown each time. 3 or 4 of them have no warning of their own. The warning for the whole document is shown at the top both times. |
+
+**What this shows:**
+
+- **Same mistake in both readings:** on the worst scan, a unit price of 6,45 and a line total of 116,10 were both read as 8,45 and 152,10. They match each other (18 × 8,45 = 152,10), so the line check passed. An accounting check does not prove that a line was read correctly.
+- **A known label removes a warning:** the scan's date, 22/10/2026, was read as 02/10/2024 in both readings. Before "Émission" was accepted, it had an "unusual label" warning by chance. Now only the warning for the whole document covers it.
