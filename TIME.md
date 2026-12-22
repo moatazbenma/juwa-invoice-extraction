@@ -6,8 +6,8 @@ Real time, measured with the computer clock (UTC). Review time is not included u
 |---|---|---|---|---|
 | 0 | Decisions and planning | - | Not measured | |
 | 1 | Project setup | 15 min | 3 min | 22 Dec, 15:44 to 15:47. Built with Claude Code. Includes a plan update. |
-| 2 | OCR test | 20 min | | |
-| 3 | Parse amounts and dates | 30 min | | |
+| 2 | OCR test | 20 min | 2 min so far | 22 Dec, 16:12 to 16:14. `ocr.ts` is written, but the test is waiting for an API key with a budget. |
+| 3 | Parse amounts and dates | 30 min | 1 min | 22 Dec, 16:24 to 16:25. Built with Claude Code. |
 | 4 | Schema and accounting checks | 30 min | | |
 | 5 | LLM extraction and trust checks | 60 min | | |
 | 6 | Errors and final JSON | 30 min | | |

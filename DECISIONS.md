@@ -108,13 +108,13 @@ Each check has one of three statuses: passed, gap or not checked. If an amount i
 | Network, rate limit (429), server error (5xx) | SDK retry with increasing waits, for up to about 1 minute |
 | Invalid LLM answer | One more try, then the invoice fails |
 | Damaged PDF | No retry, the invoice fails |
-| Wrong API key (401) | Stop the whole run with a clear message |
+| Wrong API key (401) or no API budget (402) | Stop the whole run with a clear message |
 
 - Set the request timeout to about 60 seconds. The SDK default for a chat request is 5 minutes.
 - Process invoices one by one.
 - A failed invoice stays in the JSON and appears on the page: "Cette facture n'a pas pu être lue. Merci de la saisir à la main." The technical detail goes in the console.
 
-**Reason:** retry only the errors that can go away. A wrong API key is a setup problem that affects every invoice. It is not one failed invoice, so stopping does not break the rule that one failure must not stop the others.
+**Reason:** retry only the errors that can go away. A wrong API key or a missing API budget is a setup problem that affects every invoice. It is not one failed invoice, so stopping does not break the rule that one failure must not stop the others.
 
 **Rejected:** a custom retry loop. It gives an exact number of attempts, but adds code to test.
 
