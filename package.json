@@ -13,7 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@mistralai/mistralai": "^4.3.0",
+    "@google/genai": "^3.12.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"

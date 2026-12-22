@@ -2,7 +2,7 @@
 
 Goal: read supplier invoices automatically for GARNIER's accountants. They prefer an empty field to a wrong value.
 
-Pipeline: folder of PDFs, then Mistral OCR, then a Mistral LLM with structured output, then Zod validation, then accounting checks, then JSON. One web page shows the results.
+Pipeline: folder of PDFs, then a first Gemini call that copies the page text, then a second Gemini call that copies the fields from that text (structured output), then Zod validation, then accounting checks, then JSON. One web page shows the results.
 
 ## Settled decisions
 
@@ -12,14 +12,14 @@ Pipeline: folder of PDFs, then Mistral OCR, then a Mistral LLM with structured o
 
 1. **Evidence:** the value must exist in the OCR text.
 2. **Format and label:** the date must be valid, and the closest label before the value must fit the field (see decision 11).
-3. **OCR score:** a low score means the text is hard to read.
+3. **[illisible]:** the model writes this word in place of text it cannot read. A field that contains it becomes null + warning.
 4. **Accounting:** the amounts must match.
 
 **Reason:** each signal catches a different error. On the 2009 scan, `0064` is handwritten on the page, so the evidence check accepts it as an invoice number. The label check rejects it, because it follows "cheque n".
 
 **Rejected:** asking the LLM how confident it is. It can give a high score to a wrong value.
 
-**Known limit:** if the OCR misreads a supplier, date, invoice number or description with a high score, the tool may not detect it. Misread amounts are usually caught by the accounting checks. For this reason, the page shows the original PDF next to the data.
+**Known limit:** the model decides by itself what it cannot read. If it misreads a supplier, date, invoice number or description without writing [illisible], the tool may not detect it. Misread amounts are usually caught by the accounting checks. For this reason, the page shows the original PDF next to the data.
 
 ### 2. Null or printed value
 
@@ -32,7 +32,7 @@ Pipeline: folder of PDFs, then Mistral OCR, then a Mistral LLM with structured o
 
 **Rejected:** emptying every amount involved in a gap. Studio Botanica would lose amounts that were read correctly.
 
-**Known limit:** we cannot be certain that the invoice is wrong and not the OCR. We rely on the OCR score and on the other totals. On Botanica, 1 040 + 208 = 1 248, so 1 040 was probably read correctly.
+**Known limit:** we cannot be certain that the invoice is wrong and not the OCR. We rely on the [illisible] signal and on the other totals. On Botanica, 1 040 + 208 = 1 248, so 1 040 was probably read correctly.
 
 ### 3. Studio Botanica (invoice 2)
 
@@ -108,9 +108,9 @@ Each check has one of three statuses: passed, gap or not checked. If an amount i
 | Network, rate limit (429), server error (5xx) | SDK retry with increasing waits, for up to about 1 minute |
 | Invalid LLM answer | One more try, then the invoice fails |
 | Damaged PDF | No retry, the invoice fails |
-| Wrong API key (401) or no API budget (402) | Stop the whole run with a clear message |
+| Wrong API key (Google answers 400, not 401) or no API budget (402) | Stop the whole run with a clear message |
 
-- Set the request timeout to about 60 seconds. The SDK default for a chat request is 5 minutes.
+- Set the request timeout to 60 seconds.
 - Process invoices one by one.
 - A failed invoice stays in the JSON and appears on the page: "Cette facture n'a pas pu être lue. Merci de la saisir à la main." The technical detail goes in the console.
 
@@ -147,7 +147,6 @@ Cut in this order:
 1. Visual polish.
 2. Sorting and filters in the list.
 3. Showing the source text on the page. It stays in the JSON.
-4. The OCR score signal. If it is cut, update decision 1 and the README.
 
 Never cut: null + warning, the three checks, isolation of failed invoices, the PDF next to the data, the README, and the tests for parsing and checks.
 
@@ -172,6 +171,26 @@ Never cut: null + warning, the three checks, isolation of failed invoices, the P
 
 **Known limit:** the label lists come from four invoices.
 
+### 12. AI provider: Google Gemini
+
+**Decision:** the model is `gemini-3.5-flash-lite`, on the free tier. All AI code stays in `ocr.ts` and `extract.ts`.
+
+**Reason:** the first plan used Mistral, but its free plan no longer includes the API. JUWA agreed to the use of any model. On 22 December, `gemini-3.8-flash` was overloaded (503) and `gemini-3.6-flash` often took more than 60 seconds. `gemini-3.5-flash-lite` read the four invoices.
+
+**Consequences:**
+
+- Gemini gives no score per word, so the [illisible] signal replaces the OCR score (see decision 1).
+- Only the image of each page is sent to the model, not the text layer inside the PDF, which can be corrupted.
+- The two calls stay separate, so the code can check every copied field against the page text.
+
+**Rejected:** one call from the PDF directly to the fields. There would be no page text to check the fields against.
+
+**Known limits:**
+
+- **The [illisible] signal is weak.** The 2009 scan was read four times. The client name, covered by handwriting, was wrong every time ("SAPV10", "APM 10", "APY 10", "GAP10") and never marked [illisible]. The handwritten "??/10" became "22/10" twice. The invoice number and date were correct every time.
+- Two readings of the same PDF can be different.
+- On the free tier, Google can use the content to improve its products. Real invoices need a paid plan.
+
 ## Out of scope
 
 - Login and database.
@@ -180,11 +199,15 @@ Never cut: null + warning, the three checks, isolation of failed invoices, the P
 - Export to accounting software.
 - Automatic correction of an invoice.
 - Foreign date and amount formats.
-- AI providers other than Mistral.
+- Comparing several AI providers.
 
-## Open questions
+## OCR test results
 
-1. **OCR score threshold:** what counts as a low score? It will be chosen from the real scores of the four invoices, which is a small sample.
-2. **Invoice 4:** does Mistral OCR read the image, or the corrupted hidden text layer?
-3. **2009 scan:** does the OCR read `09-1187` and `17/09/2009` correctly under the handwriting?
-4. **Table layout:** does the OCR keep quantities and prices separate? If not, removing spaces could join `4` and `486,00`.
+Tested on 22 December with `gemini-3.5-flash-lite`.
+
+| Question | Result |
+|---|---|
+| Invoice 4: do broken characters appear? | Not with this model. They are printed on the page in very small white text. `gemini-3.6-flash` copied them as an extra block, next to the correct text. |
+| 2009 scan: are `09-1187` and `17/09/2009` correct? | Yes, and separate from the handwriting. |
+| Invoice 2: is `285€` copied without correction? | Yes. |
+| Are quantities and prices separate? | Yes, every table keeps its separators. |
